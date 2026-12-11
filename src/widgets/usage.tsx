@@ -98,13 +98,12 @@ export default function Usage() {
         const percent = Math.round(limit.percent);
         const time = timeFraction(limit, now);
         const hasReset = limit.resetsAt !== undefined && limit.resetsAt > now;
-        const value = hasReset ? `${percent} • ${formatRemaining(limit.resetsAt! - now)}` : String(percent);
         return (
           <Widget.Gauges.Item
             key={limit.name}
             title={limit.name}
-            value={value}
-            subtitle={limit.name}
+            value={String(percent)}
+            subtitle={hasReset ? formatRemaining(limit.resetsAt! - now) : limit.name}
             fraction={Math.min(1, limit.percent / 100)}
             color={usageColor(limit.percent)}
             icon={{ source: { light: ringIcon(time, "#000000"), dark: ringIcon(time, "#FFFFFF") } }}
