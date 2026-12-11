@@ -2,7 +2,7 @@ import { Action, ActionPanel, Cache, Icon, Toast, Widget, showToast } from "@ray
 import { useCallback, useEffect, useState } from "react";
 import { UsageError, fetchUsage } from "../claude";
 import { ringIcon } from "../ring";
-import { Reading, formatDuration, formatRemaining, parseUsage, timeFraction, usageColor } from "../usage";
+import { Reading, formatDuration, parseUsage, timeFraction, usageColor } from "../usage";
 
 const REFRESH_INTERVAL = 5 * 60 * 1000;
 const TICK_INTERVAL = 30 * 1000;
@@ -103,7 +103,7 @@ export default function Usage() {
             key={limit.name}
             title={limit.name}
             value={String(percent)}
-            subtitle={hasReset ? formatRemaining(limit.resetsAt! - now) : limit.name}
+            subtitle={hasReset ? formatDuration(limit.resetsAt! - now) : limit.name}
             fraction={Math.min(1, limit.percent / 100)}
             color={usageColor(limit.percent)}
             icon={{ source: { light: ringIcon(time, "#000000"), dark: ringIcon(time, "#FFFFFF") } }}

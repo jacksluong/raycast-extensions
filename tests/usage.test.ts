@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { formatDuration, formatRemaining, parseUsage, timeFraction, usageColor } from "../src/usage.ts";
+import { formatDuration, parseUsage, timeFraction, usageColor } from "../src/usage.ts";
 
 const HOUR = 60 * 60 * 1000;
 const now = Date.parse("2026-12-11T06:00:00Z");
@@ -59,15 +59,10 @@ test("colors usage by threshold", () => {
   assert.notEqual(usageColor(100), usageColor(99.9));
 });
 
-test("formats time left", () => {
-  assert.equal(formatRemaining(2 * 24 * HOUR + HOUR + 5 * 60000), "2d1h5m");
-  assert.equal(formatRemaining(2 * 24 * HOUR + 5 * 60000), "2d0h5m");
-  assert.equal(formatRemaining(79 * 60000), "1h19m");
-  assert.equal(formatRemaining(30000), "1m");
-});
-
 test("formats durations", () => {
   assert.equal(formatDuration(92 * 60000), "1h 32m");
+  assert.equal(formatDuration(5 * 24 * HOUR + 22 * HOUR + 49 * 60000), "5d 22h");
+  assert.equal(formatDuration(2 * 24 * HOUR + 5 * 60000), "2d");
   assert.equal(formatDuration(6 * 24 * HOUR + 3 * HOUR), "6d 3h");
   assert.equal(formatDuration(30000), "1m");
 });
