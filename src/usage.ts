@@ -57,6 +57,16 @@ export function usageColor(percent: number): string {
   return "#32D74B";
 }
 
+// Compact time left, such as 2d1h5m.
+export function formatRemaining(ms: number): string {
+  const minutes = Math.max(0, Math.ceil(ms / 60000));
+  const days = Math.floor(minutes / 1440);
+  const hours = Math.floor((minutes % 1440) / 60);
+  if (days > 0) return `${days}d${hours}h${minutes % 60}m`;
+  if (hours > 0) return `${hours}h${minutes % 60}m`;
+  return `${minutes}m`;
+}
+
 export function formatDuration(ms: number): string {
   const minutes = Math.max(0, Math.ceil(ms / 60000));
   const days = Math.floor(minutes / 1440);

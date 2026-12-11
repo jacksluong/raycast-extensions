@@ -2,7 +2,7 @@ import { Action, ActionPanel, Cache, Icon, Toast, Widget, showToast } from "@ray
 import { useCallback, useEffect, useState } from "react";
 import { UsageError, fetchUsage } from "../claude";
 import { ringIcon } from "../ring";
-import { Reading, formatDuration, parseUsage, timeFraction, usageColor } from "../usage";
+import { Reading, formatDuration, formatRemaining, parseUsage, timeFraction, usageColor } from "../usage";
 
 const REFRESH_INTERVAL = 5 * 60 * 1000;
 const TICK_INTERVAL = 30 * 1000;
@@ -97,21 +97,19 @@ export default function Usage() {
       {reading?.limits.map((limit) => {
         const percent = Math.round(limit.percent);
         const time = timeFraction(limit, now);
-        const reset =
-          limit.resetsAt !== undefined && limit.resetsAt > now
-            ? `Resets in ${formatDuration(limit.resetsAt - now)}`
-            : undefined;
+        const hasReset = limit.resetsAt !== undefined && limit.resetsAt > now;
+        const value = hasReset ? `${percent} • ${formatRemaining(limit.resetsAt! - now)}` : String(percent);
         return (
           <Widget.Gauges.Item
             key={limit.name}
             title={limit.name}
-            value={String(percent)}
+            value={value}
             subtitle={limit.name}
             fraction={Math.min(1, limit.percent / 100)}
             color={usageColor(limit.percent)}
             icon={{ source: { light: ringIcon(time, "#000000"), dark: ringIcon(time, "#FFFFFF") } }}
             isStale={isStale}
-            tooltip={[reset, error ?? updated].filter(Boolean).join("\n")}
+            tooltip={error ?? updated}
           />
         );
       })}
