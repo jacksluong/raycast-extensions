@@ -17,7 +17,18 @@
       "name": "usage",
       "title": "Claude Usage",
       "description": "Session, weekly and Fable usage with time until each reset.",
-      "interval": "5m"
+      "interval": "5m",
+      "preferences": [
+        {
+          "name": "showLabels",
+          "type": "checkbox",
+          "title": "Labels",
+          "label": "Show Labels",
+          "description": "Shows each limit's name after its time left. Best when the widget is a quarter wide or wider than half.",
+          "default": false,
+          "required": false
+        }
+      ]
     }
   ],
   "dependencies": {

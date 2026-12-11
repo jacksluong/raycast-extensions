@@ -1,10 +1,11 @@
-import { Action, ActionPanel, Cache, Icon, Toast, Widget, showToast } from "@raycast/api";
+import { Action, ActionPanel, Cache, Icon, Toast, Widget, getPreferenceValues, showToast } from "@raycast/api";
 import { useCallback, useEffect, useState } from "react";
 import { UsageError, fetchUsage } from "../claude";
 import { ringIcon } from "../ring";
 import { Reading, formatDuration, parseUsage, timeFraction, usageColor } from "../usage";
 
 const REFRESH_INTERVAL = 5 * 60 * 1000;
+const MANUAL_INTERVAL = 60 * 1000;
 const TICK_INTERVAL = 30 * 1000;
 const cache = new Cache();
 
@@ -24,17 +25,23 @@ export default function Usage() {
   const [isLoading, setIsLoading] = useState(true);
   const [now, setNow] = useState(Date.now);
 
-  const load = useCallback(async (force: boolean) => {
+  // Resolves true when it fetched, false when the saved reading is recent enough.
+  const load = useCallback(async (manual: boolean) => {
     const saved = readSaved();
     const age = saved.reading ? Date.now() - saved.reading.fetchedAt : Infinity;
     // Leave a margin so a run on the 5 minute interval always fetches.
-    const isFresh = age < REFRESH_INTERVAL - 30 * 1000;
+    const isFresh = age < (manual ? MANUAL_INTERVAL : REFRESH_INTERVAL - 30 * 1000);
     const isWaiting = saved.retryAt !== undefined && Date.now() < saved.retryAt;
-    if (!force && (isFresh || isWaiting)) {
+    if (isFresh || isWaiting) {
       setReading(saved.reading);
       setIsLoading(false);
       setNow(Date.now());
-      return;
+      if (manual && isWaiting) {
+        throw new UsageError(
+          `Claude is rate limiting usage checks. Try again in ${formatDuration(saved.retryAt! - Date.now())}.`,
+        );
+      }
+      return false;
     }
     setIsLoading(true);
     try {
@@ -42,15 +49,20 @@ export default function Usage() {
       cache.set("usage", JSON.stringify({ reading: next }));
       setReading(next);
       setError(undefined);
+      return true;
     } catch (caught) {
       const message = caught instanceof Error ? caught.message : "Couldn't load usage.";
       const retryAfter = caught instanceof UsageError ? caught.retryAfter : undefined;
       if (retryAfter !== undefined) {
-        cache.set("usage", JSON.stringify({ reading: saved.reading, retryAt: Date.now() + retryAfter * 1000 }));
+        cache.set(
+          "usage",
+          JSON.stringify({ reading: saved.reading, retryAt: Date.now() + Math.max(60, retryAfter) * 1000 }),
+        );
       }
       setReading(saved.reading);
       setError(message);
-      if (force) throw caught;
+      if (manual) throw caught;
+      return false;
     } finally {
       setIsLoading(false);
       setNow(Date.now());
@@ -70,9 +82,9 @@ export default function Usage() {
   async function refresh() {
     const toast = await showToast({ style: Toast.Style.Animated, title: "Refreshing usage" });
     try {
-      await load(true);
+      const fetched = await load(true);
       toast.style = Toast.Style.Success;
-      toast.title = "Usage refreshed";
+      toast.title = fetched ? "Usage refreshed" : "Usage is up to date";
     } catch (caught) {
       toast.style = Toast.Style.Failure;
       toast.title = "Couldn't refresh usage";
@@ -81,6 +93,7 @@ export default function Usage() {
   }
 
   const isStale = reading !== undefined && (error !== undefined || now - reading.fetchedAt > 2 * REFRESH_INTERVAL);
+  const { showLabels } = getPreferenceValues<Preferences.Widgets.Usage>();
   const updated = reading ? `Updated ${formatDuration(now - reading.fetchedAt)} ago` : undefined;
 
   return (
@@ -98,12 +111,13 @@ export default function Usage() {
         const percent = Math.round(limit.percent);
         const time = timeFraction(limit, now);
         const hasReset = limit.resetsAt !== undefined && limit.resetsAt > now;
+        const timeLeft = hasReset ? formatDuration(limit.resetsAt! - now) : undefined;
         return (
           <Widget.Gauges.Item
             key={limit.name}
             title={limit.name}
             value={String(percent)}
-            subtitle={hasReset ? formatDuration(limit.resetsAt! - now) : limit.name}
+            subtitle={timeLeft && showLabels ? `${timeLeft} • ${limit.name}` : (timeLeft ?? limit.name)}
             fraction={Math.min(1, limit.percent / 100)}
             color={usageColor(limit.percent)}
             icon={{ source: { light: ringIcon(time, "#000000"), dark: ringIcon(time, "#FFFFFF") } }}
