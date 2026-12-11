@@ -1,27 +1,21 @@
-# Claude Usage
+# Raycast Extensions
 
-A Raycast widget that shows Claude session, weekly and Fable usage.
+Personal Raycast extensions and widgets.
 
-Each gauge has two rings. The outer ring is usage. The inner ring is the time elapsed until the next reset.
+| Extension | Description |
+| --- | --- |
+| [Claude Usage](claude-usage) | Widget that shows Claude session, weekly and Fable usage. |
 
-## Requirements
+## Install
 
-- Raycast with widget support
-- Claude Code signed in with a Claude subscription
-
-## Setup
-
-```bash
-pnpm install
-pnpm dev
-```
-
-Open Raycast, run **Manage Widgets** and add **Claude Usage**.
-
-## Development
+Requires Raycast, Node.js and pnpm. Raycast must be running.
 
 ```bash
-pnpm test
-pnpm build
-pnpm lint
+git clone https://github.com/jacksluong/raycast-extensions.git
+cd raycast-extensions
+./install.sh
 ```
+
+To install only some extensions, pass their folders, such as `./install.sh claude-usage`.
+
+Add widgets to Raycast with **Manage Widgets**.
