@@ -1,8 +1,8 @@
 {
   "$schema": "https://www.raycast.com/schemas/extension.json",
-  "name": "claude-usage",
-  "title": "Claude Usage",
-  "description": "Shows Claude session, weekly and Fable usage as a widget.",
+  "name": "ai-usage-rings",
+  "title": "AI Usage Rings",
+  "description": "Shows Claude and Codex usage limits as rings in a widget and the menu bar.",
   "icon": "icon.png",
   "author": "jackyluong",
   "platforms": [
@@ -11,14 +11,71 @@
   "categories": [
     "Developer Tools"
   ],
+  "keywords": [
+    "claude",
+    "codex",
+    "usage",
+    "limits"
+  ],
   "license": "MIT",
+  "commands": [
+    {
+      "name": "menu-bar",
+      "title": "AI Usage Menu Bar",
+      "description": "Shows session usage and time until its reset as rings in the menu bar.",
+      "mode": "menu-bar",
+      "interval": "5m",
+      "preferences": [
+        {
+          "name": "provider",
+          "type": "dropdown",
+          "title": "Provider",
+          "description": "Whose session usage the menu bar icon shows.",
+          "data": [
+            {
+              "title": "Claude",
+              "value": "claude"
+            },
+            {
+              "title": "Codex",
+              "value": "codex"
+            }
+          ],
+          "default": "claude",
+          "required": false
+        }
+      ]
+    }
+  ],
   "widgets": [
     {
       "name": "usage",
-      "title": "Claude Usage",
-      "description": "Session, weekly and Fable usage with time until each reset.",
+      "title": "AI Usage",
+      "description": "Claude and Codex usage with time until each reset.",
       "interval": "5m",
       "preferences": [
+        {
+          "name": "pages",
+          "type": "dropdown",
+          "title": "Pages",
+          "description": "Which providers the widget shows. With both, the first action switches between them.",
+          "data": [
+            {
+              "title": "Claude and Codex",
+              "value": "both"
+            },
+            {
+              "title": "Claude",
+              "value": "claude"
+            },
+            {
+              "title": "Codex",
+              "value": "codex"
+            }
+          ],
+          "default": "both",
+          "required": false
+        },
         {
           "name": "showLabels",
           "type": "checkbox",
@@ -47,6 +104,7 @@
     "dev": "ray develop",
     "lint": "ray lint",
     "fix-lint": "ray lint --fix",
-    "test": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test"
+    "test": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test",
+    "publish": "ray publish"
   }
 }

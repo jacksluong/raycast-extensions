@@ -4,7 +4,7 @@ Personal Raycast extensions and widgets.
 
 | Extension | Description |
 | --- | --- |
-| [Claude Usage](claude-usage) | Widget that shows Claude session, weekly and Fable usage. |
+| [AI Usage Rings](ai-usage-rings) | Widget and menu bar icon that show Claude and Codex usage limits. |
 
 ## Install
 
@@ -16,6 +16,6 @@ cd raycast-extensions
 ./install.sh
 ```
 
-To install only some extensions, pass their folders, such as `./install.sh claude-usage`.
+To install only some extensions, pass their folders, such as `./install.sh ai-usage-rings`.
 
-Add widgets to Raycast with **Manage Widgets**.
+Add widgets to Raycast with **Manage Widgets**. Run menu bar commands once to add them to the menu bar.

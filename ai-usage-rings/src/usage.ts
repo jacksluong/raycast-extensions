@@ -14,6 +14,15 @@ export type Reading = {
   fetchedAt: number;
 };
 
+export class UsageError extends Error {
+  retryAfter?: number;
+
+  constructor(message: string, retryAfter?: number) {
+    super(message);
+    this.retryAfter = retryAfter;
+  }
+}
+
 type Entry = { percent?: unknown; utilization?: unknown; resets_at?: unknown };
 
 function toLimit(name: Limit["name"], window: number, entry: Entry | null | undefined): Limit | undefined {
@@ -24,7 +33,7 @@ function toLimit(name: Limit["name"], window: number, entry: Entry | null | unde
   return { name, percent, resetsAt: Number.isFinite(resetsAt) ? resetsAt : undefined, window };
 }
 
-export function parseUsage(data: unknown, now: number): Reading {
+export function parseClaudeUsage(data: unknown, now: number): Reading {
   if (typeof data !== "object" || data === null) throw new Error("Claude returned an unrecognized usage response.");
   const body = data as Record<string, unknown>;
   const list = Array.isArray(body.limits) ? (body.limits as Record<string, unknown>[]) : [];
@@ -40,6 +49,31 @@ export function parseUsage(data: unknown, now: number): Reading {
     toLimit("Fable", WEEK_WINDOW, fable),
   ].filter((limit) => limit !== undefined);
   if (limits.length === 0) throw new Error("Claude returned no usage limits.");
+  return { limits, fetchedAt: now };
+}
+
+type Window = { usedPercent?: unknown; windowDurationMins?: unknown; resetsAt?: unknown };
+
+function toCodexLimit(name: Limit["name"], windows: (Window | null | undefined)[]): Limit | undefined {
+  const window = name === "Session" ? SESSION_WINDOW : WEEK_WINDOW;
+  const entry = windows.find((entry) => entry?.windowDurationMins === window / 60000);
+  const percent = entry?.usedPercent;
+  if (typeof percent !== "number" || !Number.isFinite(percent) || percent < 0) return undefined;
+  const resetsAt = typeof entry?.resetsAt === "number" ? entry.resetsAt * 1000 : undefined;
+  return { name, percent, resetsAt, window };
+}
+
+export function parseCodexUsage(data: unknown, now: number): Reading {
+  if (typeof data !== "object" || data === null) throw new Error("Codex returned an unrecognized usage response.");
+  type Bucket = { primary?: Window | null; secondary?: Window | null };
+  const body = data as { rateLimits?: Bucket | null; rateLimitsByLimitId?: Record<string, Bucket> | null };
+  const bucket = body.rateLimitsByLimitId?.codex ?? body.rateLimits;
+  const windows = [bucket?.primary, bucket?.secondary];
+
+  const limits = [toCodexLimit("Session", windows), toCodexLimit("Weekly", windows)].filter(
+    (limit) => limit !== undefined,
+  );
+  if (limits.length === 0) throw new Error("Codex returned no usage limits.");
   return { limits, fetchedAt: now };
 }
 

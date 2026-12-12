@@ -3,17 +3,9 @@ import { readFile } from "node:fs/promises";
 import { homedir } from "node:os";
 import { join } from "node:path";
 import { promisify } from "node:util";
+import { UsageError } from "./usage";
 
 const run = promisify(execFile);
-
-export class UsageError extends Error {
-  retryAfter?: number;
-
-  constructor(message: string, retryAfter?: number) {
-    super(message);
-    this.retryAfter = retryAfter;
-  }
-}
 
 // Reads Claude Code's own sign-in. Never refreshes it.
 async function readToken(): Promise<string> {
@@ -57,7 +49,7 @@ function retrySeconds(value: string | null): number | undefined {
   return Number.isFinite(date) ? Math.max(0, (date - Date.now()) / 1000) : undefined;
 }
 
-export async function fetchUsage(): Promise<unknown> {
+export async function fetchClaudeUsage(): Promise<unknown> {
   const token = await readToken();
   let response: Response;
   try {
@@ -66,7 +58,7 @@ export async function fetchUsage(): Promise<unknown> {
         Authorization: `Bearer ${token}`,
         "anthropic-beta": "oauth-2025-04-20",
         Accept: "application/json",
-        "User-Agent": "claude-usage-widget",
+        "User-Agent": "ai-usage-rings",
       },
       signal: AbortSignal.timeout(15000),
     });

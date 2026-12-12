@@ -1,12 +1,12 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { formatDuration, parseUsage, timeFraction, usageColor } from "../src/usage.ts";
+import { formatDuration, parseClaudeUsage, parseCodexUsage, timeFraction, usageColor } from "../src/usage.ts";
 
 const HOUR = 60 * 60 * 1000;
 const now = Date.parse("2026-12-11T06:00:00Z");
 
-test("parses session, weekly and Fable limits", () => {
-  const reading = parseUsage(
+test("parses Claude session, weekly and Fable limits", () => {
+  const reading = parseClaudeUsage(
     {
       limits: [
         { kind: "session", percent: 6, resets_at: "2026-12-11T07:30:00+00:00", scope: null },
@@ -33,13 +33,37 @@ test("parses session, weekly and Fable limits", () => {
 });
 
 test("falls back to the window fields and skips missing limits", () => {
-  const reading = parseUsage({ five_hour: null, seven_day: { utilization: 42, resets_at: null } }, now);
+  const reading = parseClaudeUsage({ five_hour: null, seven_day: { utilization: 42, resets_at: null } }, now);
   assert.deepEqual(reading.limits, [{ name: "Weekly", percent: 42, resetsAt: undefined, window: 7 * 24 * HOUR }]);
 });
 
+test("parses Codex session and weekly limits", () => {
+  const bucket = {
+    primary: { usedPercent: 14, windowDurationMins: 300, resetsAt: 1797057456 },
+    secondary: { usedPercent: 6, windowDurationMins: 10080, resetsAt: 1797580198 },
+  };
+  const reading = parseCodexUsage({ rateLimits: bucket, rateLimitsByLimitId: { codex: bucket } }, now);
+  assert.deepEqual(reading.limits, [
+    { name: "Session", percent: 14, resetsAt: 1797057456000, window: 5 * HOUR },
+    { name: "Weekly", percent: 6, resetsAt: 1797580198000, window: 7 * 24 * HOUR },
+  ]);
+});
+
+test("parses Codex usage with only a weekly limit", () => {
+  const reading = parseCodexUsage(
+    { rateLimits: { primary: { usedPercent: 50, windowDurationMins: 10080, resetsAt: 1797580198 }, secondary: null } },
+    now,
+  );
+  assert.deepEqual(
+    reading.limits.map((limit) => limit.name),
+    ["Weekly"],
+  );
+});
+
 test("rejects a response without limits", () => {
-  assert.throws(() => parseUsage({}, now));
-  assert.throws(() => parseUsage(null, now));
+  assert.throws(() => parseCodexUsage({ rateLimits: { primary: null, secondary: null } }, now));
+  assert.throws(() => parseClaudeUsage({}, now));
+  assert.throws(() => parseClaudeUsage(null, now));
 });
 
 test("time ring is empty after a reset and fills toward the next one", () => {
