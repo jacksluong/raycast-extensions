@@ -8,9 +8,10 @@ function arc(center: number, radius: number, fraction: number): string {
   return `<path d="M ${center} ${center - radius} A ${radius} ${radius} 0 ${fraction > 0.5 ? 1 : 0} 1 ${x} ${y}"/>`;
 }
 
-function ring(center: number, radius: number, fraction: number, track: string): string {
+// The menu bar draws opacity but not stroke-opacity.
+function ring(center: number, radius: number, fraction: number, track: number): string {
   const filled = arc(center, radius, Math.min(1, Math.max(0, fraction)));
-  return `<circle cx="${center}" cy="${center}" r="${radius}" ${track}/>${filled}`;
+  return `<circle cx="${center}" cy="${center}" r="${radius}" opacity="${track}"/>${filled}`;
 }
 
 function icon(size: number, stroke: number, color: string, rings: string): string {
@@ -23,11 +24,10 @@ function icon(size: number, stroke: number, color: string, rings: string): strin
 
 // Raycast draws the gauge ring 2.4 points thick around a 15 point icon.
 export function ringIcon(fraction: number, color: string): string {
-  return icon(15, 2.4, color, ring(7.5, 6.3, fraction, 'stroke-opacity="0.1"'));
+  return icon(15, 2.4, color, ring(7.5, 6.3, fraction, 0.1));
 }
 
-// The menu bar icon: usage outside, time inside. Raycast tints it one solid color, so the tracks are thin lines.
+// The menu bar icon: usage outside, time inside. Raycast tints it.
 export function ringsIcon(usage: number, time: number): string {
-  const track = 'stroke-width="0.75"';
-  return icon(16, 2, "#000000", ring(8, 6.75, usage, track) + ring(8, 3.85, time, track));
+  return icon(16, 2, "#000000", ring(8, 6.75, usage, 0.3) + ring(8, 3.85, time, 0.3));
 }

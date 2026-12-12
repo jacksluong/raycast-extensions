@@ -4,7 +4,7 @@
   "title": "AI Usage Rings",
   "description": "Shows Claude and Codex usage limits as rings in a widget and the menu bar.",
   "icon": "icon.png",
-  "author": "jackyluong",
+  "author": "Snowberry",
   "platforms": [
     "macOS"
   ],
