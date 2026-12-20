@@ -44,5 +44,3 @@ pnpm test
 pnpm build
 pnpm lint
 ```
-
-To submit to the Raycast Store, run `pnpm run publish`.
