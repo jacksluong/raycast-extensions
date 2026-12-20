@@ -5,6 +5,7 @@ Personal Raycast extensions and widgets.
 | Extension | Description |
 | --- | --- |
 | [AI Usage Rings](ai-usage-rings) | Widget and menu bar icon that show Claude and Codex usage limits. |
+| [Voyager Battery](voyager-battery) | Command that shows the charge of each half of a ZSA Wireless Voyager. |
 
 ## Install
 

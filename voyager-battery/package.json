@@ -1,0 +1,47 @@
+{
+  "$schema": "https://www.raycast.com/schemas/extension.json",
+  "name": "voyager-battery",
+  "title": "Voyager Battery",
+  "description": "Shows the charge of each half of a ZSA Wireless Voyager.",
+  "icon": "icon.png",
+  "author": "Snowberry",
+  "platforms": [
+    "macOS"
+  ],
+  "categories": [
+    "System"
+  ],
+  "keywords": [
+    "zsa",
+    "voyager",
+    "keyboard",
+    "battery"
+  ],
+  "license": "MIT",
+  "commands": [
+    {
+      "name": "current-voyager-battery",
+      "title": "Current Voyager Battery",
+      "description": "Shows the charge of the left and right halves.",
+      "mode": "no-view"
+    }
+  ],
+  "dependencies": {
+    "@raycast/api": "^2.16.1"
+  },
+  "devDependencies": {
+    "@raycast/eslint-config": "^2.0.4",
+    "@types/node": "26.6.5",
+    "@types/react": "19.3.0",
+    "eslint": "^9.22.0",
+    "prettier": "^3.5.3",
+    "typescript": "^5.8.2"
+  },
+  "scripts": {
+    "build": "ray build",
+    "dev": "ray develop",
+    "lint": "ray lint",
+    "fix-lint": "ray lint --fix",
+    "test": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test"
+  }
+}
